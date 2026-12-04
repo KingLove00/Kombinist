@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/button';
+import { SuggestBanner } from '@/components/harmony/suggest-banner';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { CategoryChips } from '@/components/wardrobe/category-chips';
@@ -29,6 +30,7 @@ export default function WardrobeScreen() {
   const theme = useTheme();
   const [category, setCategory] = useState<CategoryId | undefined>(undefined);
   const { data: items = [], isPending, isError, refetch } = useClothingItems({ category });
+  const { data: allItems = [] } = useClothingItems();
   const { width } = useWindowDimensions();
   const cellWidth = (width - PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS;
 
@@ -49,6 +51,8 @@ export default function WardrobeScreen() {
           ),
         }}
       />
+
+      {allItems.length > 0 ? <SuggestBanner /> : null}
 
       <View style={styles.filters}>
         <CategoryChips includeAll value={category} onChange={setCategory} />

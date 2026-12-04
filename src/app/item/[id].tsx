@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -133,6 +133,10 @@ function ItemDetail({ item }: { item: ClothingItem }) {
           ]}
           contentFit="cover"
         />
+
+        <Link href={{ pathname: '/matches/[id]', params: { id: item.id } }} asChild>
+          <Button label="Bununla ne giyerim?" />
+        </Link>
 
         <ClothingDetailsForm value={details} onChange={setDetails} />
 

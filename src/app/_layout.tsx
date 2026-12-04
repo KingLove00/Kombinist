@@ -30,6 +30,17 @@ export default function RootLayout() {
             options={{ title: 'Kıyafet ekle', presentation: 'modal' }}
           />
           <Stack.Screen name="item/[id]" options={{ title: '' }} />
+          <Stack.Screen name="matches/[id]" options={{ title: 'Bununla ne giyerim?' }} />
+          <Stack.Screen name="suggest" options={{ title: 'Bugün ne giysem?' }} />
+          <Stack.Screen
+            name="learn/[topic]"
+            options={{
+              title: '',
+              presentation: 'formSheet',
+              sheetGrabberVisible: true,
+              sheetAllowedDetents: [0.75, 1],
+            }}
+          />
         </Stack>
         <AnimatedSplashOverlay />
       </ThemeProvider>

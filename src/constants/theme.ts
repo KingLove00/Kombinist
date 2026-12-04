@@ -17,6 +17,8 @@ export const Colors = {
     tint: '#208AEF',
     onTint: '#ffffff',
     danger: '#D92D20',
+    success: '#1E8E3E',
+    warning: '#C26A00',
     border: '#D9D9E0',
   },
   dark: {
@@ -28,6 +30,8 @@ export const Colors = {
     tint: '#4AA3F5',
     onTint: '#ffffff',
     danger: '#F97066',
+    success: '#4CC26E',
+    warning: '#F5A623',
     border: '#3A3D42',
   },
 } as const;
