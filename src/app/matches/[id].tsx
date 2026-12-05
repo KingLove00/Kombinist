@@ -1,6 +1,7 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, SectionList, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { HarmonyBadge, InsightBadge } from '@/components/harmony/learning-badge';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -64,19 +65,24 @@ export default function MatchesScreen() {
         contentInsetAdjustmentBehavior="automatic"
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
-          <View style={styles.sourceRow}>
-            <ClothingThumb item={source} width={64} />
-            <View style={styles.flex}>
-              <ThemedText type="small" themeColor="textSecondary">
-                Seçtiğin parça
-              </ThemedText>
-              <ThemedText type="default" style={styles.bold} numberOfLines={1}>
-                {itemTitle(source)}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {colorLine(source)}
-              </ThemedText>
+          <View style={styles.header}>
+            <View style={styles.sourceRow}>
+              <ClothingThumb item={source} width={64} />
+              <View style={styles.flex}>
+                <ThemedText type="small" themeColor="textSecondary">
+                  Seçtiğin parça
+                </ThemedText>
+                <ThemedText type="default" style={styles.bold} numberOfLines={1}>
+                  {itemTitle(source)}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary">
+                  {colorLine(source)}
+                </ThemedText>
+              </View>
             </View>
+            <Link href={{ pathname: '/outfit-builder', params: { itemIds: source.id } }} asChild>
+              <Button label="Bu parçayla kombin oluştur" variant="secondary" />
+            </Link>
           </View>
         }
         renderSectionHeader={({ section }) => (
@@ -138,11 +144,14 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
     paddingBottom: Spacing.six,
   },
+  header: {
+    gap: Spacing.three,
+    marginBottom: Spacing.two,
+  },
   sourceRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    marginBottom: Spacing.two,
   },
   flex: {
     flex: 1,

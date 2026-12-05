@@ -1,33 +1,18 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { HarmonyBadge, InsightBadge } from '@/components/harmony/learning-badge';
+import { OutfitLearning } from '@/components/outfit/outfit-learning';
+import { OutfitPieces } from '@/components/outfit/outfit-pieces';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { ClothingThumb } from '@/components/wardrobe/clothing-thumb';
 import { getCategoryLabel } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useClothingItems } from '@/hooks/use-wardrobe';
-import { getStyleInsights } from '@/lib/harmony/insights';
 import { suggestOutfits } from '@/lib/harmony/outfit';
-import type { Outfit } from '@/lib/harmony/types';
-import { itemsKey } from '@/lib/harmony/variant';
-
-const PADDING = Spacing.three;
-const GAP = Spacing.three;
-/** One color explanation plus at most this many styling tips: enough to learn, not a wall of text. */
-const MAX_INSIGHTS = 2;
 
 function newSeed() {
   return Math.floor(Math.random() * 2 ** 31);
@@ -92,7 +77,8 @@ export default function SuggestScreen() {
             nötr renkte bir parça eklemek çok işe yarar.
           </ThemedText>
         ) : null}
-        <OutfitCard outfit={current} />
+        <OutfitPieces items={current.items} />
+        <OutfitLearning items={current.items} />
       </ScrollView>
 
       <View
@@ -103,44 +89,19 @@ export default function SuggestScreen() {
         <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           {index + 1} / {outfits.length}
         </ThemedText>
-        <Button label="Başka öner" onPress={handleNext} />
+        <View style={styles.actions}>
+          <Link
+            href={{
+              pathname: '/outfit-builder',
+              params: { itemIds: current.items.map((item) => item.id).join(',') },
+            }}
+            asChild>
+            <Button label="Kaydet" variant="secondary" style={styles.action} />
+          </Link>
+          <Button label="Başka öner" onPress={handleNext} style={styles.action} />
+        </View>
       </View>
     </ThemedView>
-  );
-}
-
-function OutfitCard({ outfit }: { outfit: Outfit }) {
-  const { width } = useWindowDimensions();
-  const tileWidth = (width - PADDING * 2 - GAP) / 2;
-  const key = itemsKey(outfit.items);
-  const insights = getStyleInsights(outfit.items, key).slice(0, MAX_INSIGHTS);
-
-  return (
-    <View style={styles.card}>
-      <View style={styles.grid}>
-        {outfit.items.map((item) => (
-          <Link key={item.id} href={{ pathname: '/item/[id]', params: { id: item.id } }} asChild>
-            <Pressable
-              accessibilityLabel={item.name ?? getCategoryLabel(item.category)}
-              style={({ pressed }) => [{ width: tileWidth }, styles.tile, pressed && styles.pressed]}>
-              <ClothingThumb item={item} width={tileWidth} />
-              <ThemedText type="small" themeColor="textSecondary">
-                {getCategoryLabel(item.category)}
-              </ThemedText>
-              <ThemedText type="smallBold" numberOfLines={1}>
-                {item.name ?? getCategoryLabel(item.category)}
-              </ThemedText>
-            </Pressable>
-          </Link>
-        ))}
-      </View>
-      <View style={styles.badges}>
-        <HarmonyBadge harmony={outfit.harmony} variantKey={key} />
-        {insights.map((insight) => (
-          <InsightBadge key={insight.id} insight={insight} variantKey={key} />
-        ))}
-      </View>
-    </View>
   );
 }
 
@@ -168,25 +129,15 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
   },
   content: {
-    padding: PADDING,
+    padding: Spacing.three,
     gap: Spacing.three,
   },
-  card: {
-    gap: Spacing.three,
-  },
-  badges: {
+  actions: {
+    flexDirection: 'row',
     gap: Spacing.two,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: GAP,
-  },
-  tile: {
-    gap: Spacing.half,
-  },
-  pressed: {
-    opacity: 0.8,
+  action: {
+    flex: 1,
   },
   footer: {
     gap: Spacing.two,

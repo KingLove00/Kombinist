@@ -11,8 +11,8 @@ Kombinist is an outfit-planning app built by two computer engineering students. 
 **MVP roadmap**, in order:
 
 1. **Digital wardrobe**: add a clothing photo (camera or gallery), pick a category (üst / alt / dış giyim / ayakkabı / aksesuar) and a color, and list the wardrobe. ✅ done
-2. **Color harmony**: color-matching rules and outfit suggestions from the user's own items. ← current step
-3. **Outfits**: create and save outfits.
+2. **Color harmony**: color-matching rules and outfit suggestions from the user's own items. ✅ done
+3. **Outfits**: create and save outfits (a saved list, no calendar; deliberately out of scope). ← current step
 
 Build only the current step; don't implement later steps unless asked.
 
@@ -44,6 +44,7 @@ Typed routes live in `.expo/types/router.d.ts` and are regenerated only while `e
 ```
 screens (src/app)  →  hooks/use-wardrobe.ts (TanStack Query)  →  data/index.ts  →  interfaces
                                                                    ├─ WardrobeRepository  (data/wardrobe-repository.ts)
+                                                                   ├─ OutfitRepository    (data/outfit-repository.ts)
                                                                    └─ ImageStorage        (data/image-storage.ts)
                                                                  local implementations: data/local/*
 ```
@@ -52,8 +53,9 @@ screens (src/app)  →  hooks/use-wardrobe.ts (TanStack Query)  →  data/index.
 - Repository methods are all `async`, even though local SQLite could be sync, so a network backend fits the same contract. The repository owns the photo lifecycle: `create` copies the picked image into storage, and `delete` removes it.
 - **SQLite** (`data/local/database.ts`): one lazily opened connection plus an append-only `MIGRATIONS` array tracked with `PRAGMA user_version`. Never edit a shipped migration; append a new one. Columns are snake_case and mirror the planned Postgres tables. Row ↔ domain mapping (snake_case → camelCase, validation) lives in the repository.
 - **Photos** are stored in `Paths.document/wardrobe/<id>.jpg`. The DB keeps only the **relative** `image_path`, because the absolute iOS container path changes across updates. Resolve it with `imageStorage.getUri(path)` at render time. The relative path is meant to map to a Supabase Storage object key.
+- **Saved outfits** (migration v2): `outfits` (+ `removed_item_count`) and `outfit_items` (`outfit_id`, `item_id`, `position`). There are no SQL foreign keys; cleanup is explicit. When a clothing item is deleted, the user chooses: `useDeleteClothingItem({ id, outfits: 'delete' | 'keep' })` calls `OutfitRepository.deleteByItem` or `detachItem`, then the wardrobe delete. `detachItem` increments `removed_item_count` (shown as "N parça dolaptan silindi") and deletes outfits left empty. Editing an outfit's pieces resets the count. Outfits store item ids only; screens join them with the wardrobe via `lib/outfits.ts` (`resolveOutfitItems`, `outfitDisplayName` → generated "Beyaz-lacivert kombin" when unnamed).
 - IDs are UUIDs (`expo-crypto` `randomUUID`), and timestamps are ISO strings.
-- Query keys live in `use-wardrobe.ts` (`clothing-items` → `list` / `detail`). Mutations invalidate them. `staleTime: Infinity` is set in the root `QueryClient` because local data only changes through our own mutations.
+- Query keys live in `use-wardrobe.ts` (`clothing-items` → `list` / `detail`) and `use-outfits.ts` (`outfits` → `list` / `detail` / `by-item`). Mutations invalidate them. `staleTime: Infinity` is set in the root `QueryClient` because local data only changes through our own mutations.
 
 ### Domain constants
 
@@ -75,7 +77,8 @@ screens (src/app)  →  hooks/use-wardrobe.ts (TanStack Query)  →  data/index.
 
 ### Routing & UI
 
-- `src/app/_layout.tsx`: `QueryClientProvider` + `ThemeProvider` + a single `Stack` (no tabs yet). Screens: `index` (wardrobe grid with a category filter), `add-item` (modal: photo + details form), `item/[id]` (edit / delete), `matches/[id]`, `suggest`, `learn/[topic]` (form sheet).
+- `src/app/_layout.tsx`: `QueryClientProvider` + `ThemeProvider` + the root `Stack`. Its first screen is `(tabs)` (`NativeTabs`: `(wardrobe)/index` = Dolabım, `(outfits)/outfits` = Kombinlerim; each tab has its own `Stack` for its header). Detail screens live in the root stack and are pushed over the tabs: `add-item` (modal), `item/[id]`, `matches/[id]`, `suggest`, `outfit/[id]`, `outfit-builder` (modal; params `outfitId` to edit, `itemIds` to prefill, e.g. from a suggestion), `learn/[topic]` (form sheet).
+- `outfit-builder`: one horizontal picker per category (at most one piece each, at least `MIN_OUTFIT_ITEMS` = 2). Unselected pieces show a live fit dot against the current selection (green = great, orange = risky), and `OutfitLearning` shows the harmony line and tips below.
 - Use cross-platform header APIs (`Stack.Screen options={{ headerRight }}`), not iOS-only `Stack.Toolbar`.
 - `components/wardrobe/clothing-details-form.tsx` holds the category/color/name fields shared by the add and edit screens. `hooks/use-photo-picker.ts` wraps camera permission and `expo-image-picker`.
 - Photo-picker permission strings are set through the `expo-image-picker` config plugin in `app.json` (in Turkish; microphone disabled).

@@ -24,7 +24,14 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="index" options={{ title: 'Dolabım' }} />
+          {/* Tabs (Dolabım / Kombinlerim) have their own headers. Detail screens
+              below are pushed on top of the tabs. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: '' }} />
+          <Stack.Screen name="outfit/[id]" options={{ title: '' }} />
+          <Stack.Screen
+            name="outfit-builder"
+            options={{ title: 'Kombin oluştur', presentation: 'modal' }}
+          />
           <Stack.Screen
             name="add-item"
             options={{ title: 'Kıyafet ekle', presentation: 'modal' }}

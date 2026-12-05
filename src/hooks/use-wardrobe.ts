@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { wardrobeRepository } from '@/data';
+import { outfitRepository, wardrobeRepository } from '@/data';
+import { outfitKeys } from '@/hooks/use-outfits';
 import type { ClothingItemFilter, ClothingItemPatch, NewClothingItem } from '@/types/wardrobe';
 
 const wardrobeKeys = {
@@ -41,13 +42,28 @@ export function useUpdateClothingItem() {
   });
 }
 
+/**
+ * Deletes a clothing item. `outfits` decides what happens to saved outfits
+ * that contain it: `'delete'` removes those outfits, `'keep'` keeps them
+ * without this piece.
+ */
 export function useDeleteClothingItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => wardrobeRepository.delete(id),
-    onSuccess: (_data, id) => {
+    mutationFn: async ({ id, outfits }: { id: string; outfits: 'delete' | 'keep' }) => {
+      if (outfits === 'delete') {
+        await outfitRepository.deleteByItem(id);
+      } else {
+        await outfitRepository.detachItem(id);
+      }
+      await wardrobeRepository.delete(id);
+    },
+    onSuccess: (_data, { id }) => {
       queryClient.removeQueries({ queryKey: wardrobeKeys.detail(id) });
-      return queryClient.invalidateQueries({ queryKey: wardrobeKeys.lists() });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: wardrobeKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: outfitKeys.all }),
+      ]);
     },
   });
 }
