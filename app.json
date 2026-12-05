@@ -32,6 +32,15 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kıyafet fotoğraflarını dolabına eklemek için fotoğraflarına erişim gerekiyor.",
+          "cameraPermission": "Kıyafetlerini fotoğraflayıp dolabına eklemek için kameraya erişim gerekiyor.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
